@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مطبخ البيت الموصلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:#f6efdc;color:#3b3a1f;line-height:1.8}
+.bg{position:fixed;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(circle at 25% 25%,#c9a34a 2px,transparent 3px),radial-gradient(circle at 75% 75%,#6b6b2c 2px,transparent 3px);background-size:60px 60px;animation:move 40s linear infinite}
+@keyframes move{to{background-position:240px 240px,-240px -240px}}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.hero h1{font-family:'Aref Ruqaa',serif;font-size:clamp(48px,10vw,96px);color:#6b6b2c;text-shadow:2px 2px 0 #c9a34a}
+.hero h2{font-size:30px;color:#a8802a;margin:10px 0}
+.hero p{max-width:560px;font-size:20px;margin-top:10px}
+.emo{font-size:40px;margin-top:20px}
+.emo span{display:inline-block;animation:float 3s ease-in-out infinite;margin:0 8px}
+.emo span:nth-child(2){animation-delay:.5s}.emo span:nth-child(3){animation-delay:1s}.emo span:nth-child(4){animation-delay:1.5s}
+@keyframes float{50%{transform:translateY(-14px)}}
+.arrow{margin-top:30px;font-size:36px;color:#a8802a;animation:float 2s infinite}
+section{padding:60px 20px;max-width:1100px;margin:auto}
+section h3{font-family:'Aref Ruqaa',serif;font-size:42px;color:#6b6b2c;text-align:center;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.card{background:#fffaf0;border:2px solid #c9a34a;border-radius:16px;overflow:hidden;transition:.3s;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.card:hover{transform:translateY(-8px) scale(1.04)}
+.card img{width:100%;height:170px;object-fit:cover;background:#e8dcb8;display:block}
+.card .in{padding:14px;text-align:center}
+.card h4{font-size:22px}
+.price{color:#a8802a;font-weight:700;font-size:20px}
+button{font-family:inherit;background:#6b6b2c;color:#fff;border:0;padding:10px 20px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:8px}
+button:hover{background:#a8802a}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;text-align:center}
+.services div{background:#fffaf0;border:2px solid #c9a34a;border-radius:16px;padding:22px;font-size:20px}
+.contact{text-align:center;font-size:22px}
+footer{text-align:center;padding:20px;font-size:14px}
+footer a{color:#6b6b2c;cursor:pointer}
+#admin{display:none;background:#fffaf0;border:2px solid #6b6b2c;border-radius:16px;padding:20px;margin-top:20px}
+#admin input{font-family:inherit;padding:10px;margin:6px 0;width:100%;border:1px solid #c9a34a;border-radius:8px;font-size:16px}
+.del{background:#8a2b2b;padding:6px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="hero">
+<h1>مطبخ البيت الموصلي</h1>
+<h2>أهلاً وسهلاً</h2>
+<p>أهلاً بكم في مطبخ البيت الموصلي، أكل بيتي أصيل بإيدي نساء مختصات.</p>
+<div class="emo"><span>🍲</span><span>🥖</span><span>✨</span><span>💛</span></div>
+<div class="arrow">⬇</div>
+</div>
+
+<section id="menu">
+<h3>الأطباق</h3>
+<div class="grid" id="dishes"></div>
+</section>
+
+<section>
+<h3>الخدمات</h3>
+<div class="services">
+<div>🚚 توصيل للبيت</div>
+<div>🎉 طلبات المناسبات</div>
+<div>👨‍👩‍👧 طلبات العائلة</div>
+<div>📞 اطلب بالتلفون</div>
+</div>
+</section>
+
+<section class="contact">
+<h3>تواصل معنا</h3>
+<p>📍 النجف، حي النصر</p>
+<p>📞 07722255902</p>
+</section>
+
+<footer><a onclick="openAdmin()">دخول المالك</a>
+<div id="admin">
+<h4>لوحة المالك</h4>
+<input id="n" placeholder="اسم الطبق">
+<input id="p" placeholder="السعر">
+<input id="i" type="file" accept="image/*">
+<button onclick="addDish()">إضافة طبق</button>
+<div id="list"></div>
+</div>
+</footer>
+
+<script>
+const PASS='1234'; // غيّر كلمة السر. للحماية الحقيقية تحتاج خادم.
+let dishes=JSON.parse(localStorage.getItem('dishes')||'[{"name":"اسم الطبق","price":"السعر","img":""}]');
+function save(){localStorage.setItem('dishes',JSON.stringify(dishes));render()}
+function render(){
+ document.getElementById('dishes').innerHTML=dishes.map(d=>`<div class="card"><img src="${d.img}" alt=""><div class="in"><h4>${d.name}</h4><div class="price">${d.price}</div><button onclick="order('${d.name}')">اطلب الآن</button></div></div>`).join('');
+ document.getElementById('list').innerHTML=dishes.map((d,k)=>`<p>${d.name} - ${d.price} <button class="del" onclick="del(${k})">حذف</button></p>`).join('');
+}
+function order(n){window.open('https://wa.me/9647722255902?text='+encodeURIComponent('أريد أطلب: '+n))}
+function openAdmin(){if(prompt('كلمة السر')===PASS){document.getElementById('admin').style.display='block'}}
+function addDish(){
+ const n=document.getElementById('n').value,p=document.getElementById('p').value,f=document.getElementById('i').files[0];
+ if(!n)return;
+ if(f){const r=new FileReader();r.onload=()=>{dishes.push({name:n,price:p,img:r.result});save()};r.readAsDataURL(f)}
+ else{dishes.push({name:n,price:p,img:''});save()}
+}
+function del(k){dishes.splice(k,1);save()}
+render();
+</script>
+</body>
+</html>
